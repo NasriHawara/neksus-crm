@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Blog Dashboard | NeksusTeam</title>
+  <title>Dashboard | NeksusTeam</title>
+  <meta name="robots" content="noindex, nofollow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -618,34 +619,123 @@
       outline: none;
       border-bottom-color: var(--primary);
     }
+
+    /* ══ LOGIN ══ */
+    body.locked .sidebar, body.locked .main { display: none; }
+    .login-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: radial-gradient(ellipse at 50% 0%, rgba(152,62,151,0.18) 0%, transparent 65%), var(--black);
+      display: flex; align-items: center; justify-content: center; padding: 1.5rem;
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 2.25rem 2rem;
+    }
+    .login-logo {
+      font-size: 1.5rem; font-weight: 700; text-align: center;
+      background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .login-sub { text-align: center; font-size: 0.8rem; color: var(--text-muted); font-family: var(--mono); letter-spacing: 0.1em; text-transform: uppercase; margin: 0.25rem 0 1.75rem; }
+    .login-card .form-group { margin-bottom: 1rem; }
+    .login-card input[type="email"], .login-card input[type="password"] {
+      background: var(--dark); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 14px; color: var(--text); font-size: 0.9rem; font-family: var(--font); width: 100%;
+      transition: border-color 0.2s;
+    }
+    .login-card input:focus { outline: none; border-color: var(--primary); }
+    .login-error { color: var(--danger); font-size: 0.8rem; min-height: 1.2rem; margin: 0.25rem 0 0.75rem; }
+    .login-btn { width: 100%; justify-content: center; padding: 11px 16px; }
+    .login-link { display: block; margin: 1rem auto 0; background: none; border: none; color: var(--primary-light); font-size: 0.8rem; cursor: pointer; font-family: var(--font); }
+    .login-link:hover { text-decoration: underline; }
+    .login-loading { text-align: center; color: var(--text-dim); padding: 1.5rem 0; font-size: 1.25rem; }
+    .sidebar-user { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; color: var(--text-dim); word-break: break-all; }
+    .sidebar-logout {
+      display: flex; align-items: center; gap: 0.5rem; width: 100%; justify-content: center;
+      background: none; border: 1px solid var(--border); border-radius: var(--radius);
+      color: var(--text-dim); padding: 7px 12px; font-size: 0.78rem; cursor: pointer; font-family: var(--font);
+      transition: all 0.15s;
+    }
+    .sidebar-logout:hover { border-color: var(--border-hover); color: var(--text); }
+
+    /* ══ PROJECTS ══ */
+    .projects-table .table-row { grid-template-columns: 1fr 150px 90px 200px; }
+    @media (max-width: 768px) {
+      .projects-table .table-row { grid-template-columns: 1fr; }
+      .projects-table .row-actions { justify-content: flex-start; }
+    }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+    .gallery-item { position: relative; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: #17131b; aspect-ratio: 16 / 10; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .gallery-num { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.65); padding: 2px 9px; border-radius: 99px; font-size: 0.7rem; font-family: var(--mono); }
+    .gallery-actions { position: absolute; bottom: 6px; right: 6px; display: flex; gap: 4px; }
+    .gallery-actions button { width: 26px; height: 26px; border: none; border-radius: 6px; background: rgba(0,0,0,0.72); color: #fff; cursor: pointer; font-size: 0.7rem; }
+    .gallery-actions button:hover { background: var(--primary); }
+    .gallery-actions button.del:hover { background: var(--danger); }
+    .gallery-actions button:disabled { opacity: 0.3; cursor: default; background: rgba(0,0,0,0.72); }
+    .gallery-empty { grid-column: 1 / -1; color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1.25rem 0; }
+    .field-hint { font-size: 0.75rem; color: var(--text-muted); }
   </style>
 </head>
-<body>
+<body class="locked">
+
+  <!-- Login -->
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-logo">NeksusTeam</div>
+      <p class="login-sub">Dashboard</p>
+      <div class="login-loading" id="loginLoading"><i class="fas fa-spinner fa-spin"></i></div>
+      <form id="loginForm" style="display:none" autocomplete="on">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
+        </div>
+        <p class="login-error" id="loginError"></p>
+        <button class="btn btn-primary login-btn" type="submit" id="loginBtn">Sign In</button>
+        <button type="button" class="login-link" id="forgotBtn">Forgot password?</button>
+      </form>
+    </div>
+  </div>
 
   <!-- Sidebar -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
       <a href="index.html">NeksusTeam</a>
-      <p>Blog Dashboard</p>
+      <p>Dashboard</p>
     </div>
     <nav class="sidebar-nav">
-      <p class="sidebar-nav-label">Management</p>
+      <p class="sidebar-nav-label">Blog</p>
       <button class="sidebar-link active" id="navList" onclick="showView('list')">
         <i class="fas fa-list"></i> All Posts
       </button>
       <button class="sidebar-link" id="navNew" onclick="showView('editor', null)">
         <i class="fas fa-plus"></i> New Post
       </button>
+      <p class="sidebar-nav-label" style="margin-top:1rem">Projects</p>
+      <button class="sidebar-link" id="navProjList" onclick="showView('projList')">
+        <i class="fas fa-layer-group"></i> All Projects
+      </button>
+      <button class="sidebar-link" id="navProjNew" onclick="showView('projEditor', null)">
+        <i class="fas fa-plus"></i> New Project
+      </button>
       <p class="sidebar-nav-label" style="margin-top:1rem">Site</p>
       <a class="sidebar-link" href="blogs.html" target="_blank">
         <i class="fas fa-external-link-alt"></i> View Blog
       </a>
-<a class="sidebar-link" href="https://neksusteam.com" target="_blank">
-    <i class="fas fa-home"></i> Main Website
-</a>
+      <a class="sidebar-link" href="projects.html" target="_blank">
+        <i class="fas fa-external-link-alt"></i> View Projects
+      </a>
+      <a class="sidebar-link" href="https://neksusteam.com" target="_blank">
+        <i class="fas fa-home"></i> Main Website
+      </a>
     </nav>
     <div class="sidebar-footer">
-      Blog data stored locally in your browser.
+      <div class="sidebar-user"><i class="fas fa-user-shield"></i> <span id="userEmail"></span></div>
+      <button class="sidebar-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sign out</button>
     </div>
   </aside>
 
@@ -657,8 +747,11 @@
         <span class="topbar-title" id="topbarTitle">All Posts</span>
       </div>
       <div class="topbar-actions">
-        <button class="btn btn-primary" onclick="showView('editor', null)">
+        <button class="btn btn-primary" id="topNewPost" onclick="showView('editor', null)">
           <i class="fas fa-plus"></i> New Post
+        </button>
+        <button class="btn btn-primary" id="topNewProject" style="display:none" onclick="showView('projEditor', null)">
+          <i class="fas fa-plus"></i> New Project
         </button>
       </div>
     </header>
@@ -750,6 +843,86 @@
           </button>
         </div>
       </div>
+
+      <!-- ── PROJECTS: LIST VIEW ── -->
+      <div class="view" id="viewProjList">
+        <div class="stats-row" id="projStatsRow"></div>
+        <div class="table-header">
+          <h2>Projects</h2>
+          <input class="search-input" type="text" placeholder="Search projects..." id="projSearch" oninput="renderProjList()">
+        </div>
+        <div class="blogs-table projects-table">
+          <div class="table-row table-head">
+            <div>Project / Headline</div>
+            <div class="table-col-cat">Category</div>
+            <div class="table-col-date">Images</div>
+            <div style="text-align:right">Actions</div>
+          </div>
+          <div class="table-body" id="projTableBody"></div>
+        </div>
+      </div>
+
+      <!-- ── PROJECTS: EDITOR VIEW ── -->
+      <div class="view" id="viewProjEditor">
+        <div class="editor-header">
+          <button class="btn btn-ghost btn-sm" onclick="showView('projList')">
+            <i class="fas fa-arrow-left"></i> Back
+          </button>
+          <h2 id="projEditorTitle">New Project</h2>
+          <div style="margin-left:auto;display:flex;gap:0.75rem;">
+            <a class="btn btn-ghost btn-sm" href="projects.html" target="_blank">
+              <i class="fas fa-eye"></i> View Page
+            </a>
+            <button class="btn btn-primary" id="saveProjBtn" onclick="saveProject()">
+              <i class="fas fa-save"></i> Save Project
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Project Name</label>
+            <input type="text" id="pName" placeholder="Shown in the project list, e.g. Doha High School">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="pCategory">
+              <option value="">Select category</option>
+              <option value="Development">Development</option>
+              <option value="Design">Design</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Marketing & Design">Marketing & Design</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Headline</label>
+            <input type="text" id="pTitle" placeholder="Shown above the description, e.g. A Digital Home for Doha High School">
+          </div>
+          <div class="form-group full">
+            <label>Description</label>
+            <textarea id="pDesc" placeholder="What you built or did for this client..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Website Link (optional)</label>
+            <input type="text" id="pLink" placeholder="https://example.com">
+          </div>
+          <div class="form-group">
+            <label>Image Description (alt text)</label>
+            <input type="text" id="pAlt" placeholder="Short description for screen readers and SEO">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:2rem">
+          <label>Project Images</label>
+          <div class="image-upload-area">
+            <input type="file" id="pImagesInput" accept="image/*" multiple onchange="handleProjImages(this)">
+            <div class="upload-icon"><i class="fas fa-images"></i></div>
+            <p class="upload-text">Click or drag & drop one or more images</p>
+            <p class="upload-sub">JPG, PNG, WebP — up to 10 MB each. The first image is shown first.</p>
+          </div>
+          <div class="gallery" id="projImages"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -757,8 +930,8 @@
   <div class="confirm-overlay" id="confirmOverlay">
     <div class="confirm-box">
       <i class="fas fa-trash-alt"></i>
-      <h3>Delete Post?</h3>
-      <p>This action cannot be undone. The post will be permanently removed.</p>
+      <h3 id="confirmTitle">Delete Post?</h3>
+      <p id="confirmText">This action cannot be undone. The post will be permanently removed.</p>
       <div class="confirm-actions">
         <button class="btn btn-ghost" onclick="closeConfirm()">Cancel</button>
         <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
@@ -771,10 +944,12 @@
 
   <script type="module">
     import { initializeApp }        from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
-    import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc, orderBy, query }
+    import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc, orderBy, query, writeBatch }
                                     from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
     import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject }
                                     from "https://www.gstatic.com/firebasejs/12.9.0/firebase-storage.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail }
+                                    from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
 
     /* ══ FIREBASE INIT ══ */
     const firebaseConfig = {
@@ -789,6 +964,7 @@
     const app     = initializeApp(firebaseConfig);
     const db      = getFirestore(app);
     const storage = getStorage(app);
+    const auth    = getAuth(app);
     const COL     = 'blogs';
 
     /* ══ FIRESTORE HELPERS ══ */
@@ -859,20 +1035,30 @@
     let deleteTarget = null;
 
     /* ══ VIEWS ══ */
-    function showView(name, blogId) {
+    function setActiveView(viewId, navId, title, topBtn) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      if (navId) document.getElementById(navId).classList.add('active');
+      document.getElementById('topbarTitle').textContent = title;
+      document.getElementById('topNewPost').style.display    = topBtn === 'post'    ? '' : 'none';
+      document.getElementById('topNewProject').style.display = topBtn === 'project' ? '' : 'none';
+    }
 
+    function showView(name, blogId) {
       if (name === 'list') {
-        document.getElementById('viewList').classList.add('active');
-        document.getElementById('navList').classList.add('active');
-        document.getElementById('topbarTitle').textContent = 'All Posts';
+        setActiveView('viewList', 'navList', 'All Posts', 'post');
         renderList();
         renderStats();
       } else if (name === 'editor') {
-        document.getElementById('viewEditor').classList.add('active');
-        document.getElementById('navNew').classList.add('active');
+        setActiveView('viewEditor', 'navNew', 'New Post', 'post');
         openEditor(blogId);
+      } else if (name === 'projList') {
+        setActiveView('viewProjList', 'navProjList', 'All Projects', 'project');
+        renderProjList();
+      } else if (name === 'projEditor') {
+        setActiveView('viewProjEditor', 'navProjNew', 'New Project', 'project');
+        openProjEditor(blogId);
       }
     }
 
@@ -1324,8 +1510,19 @@
     }
 
     /* ══ DELETE ══ */
+    let deleteKind = 'post';
     function openConfirm(id) {
+      deleteKind = 'post';
       deleteTarget = id;
+      document.getElementById('confirmTitle').textContent = 'Delete Post?';
+      document.getElementById('confirmText').textContent = 'This action cannot be undone. The post will be permanently removed.';
+      document.getElementById('confirmOverlay').classList.add('open');
+    }
+    function openConfirmProject(id) {
+      deleteKind = 'project';
+      deleteTarget = id;
+      document.getElementById('confirmTitle').textContent = 'Delete Project?';
+      document.getElementById('confirmText').textContent = 'This action cannot be undone. The project will be permanently removed from your projects page.';
       document.getElementById('confirmOverlay').classList.add('open');
     }
     function closeConfirm() {
@@ -1334,13 +1531,14 @@
     }
     document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
       if (deleteTarget) {
+        const kind = deleteKind;
         try {
-          await dbRemove(deleteTarget);
-          toast('Post deleted.', 'success');
-        } catch { toast('Error deleting post.', 'error'); }
+          if (kind === 'project') { await pRemove(deleteTarget); toast('Project deleted.', 'success'); }
+          else                    { await dbRemove(deleteTarget); toast('Post deleted.', 'success'); }
+        } catch { toast('Error deleting. Check your permissions.', 'error'); }
         closeConfirm();
-        renderList();
-        renderStats();
+        if (kind === 'project') { renderProjList(); }
+        else                    { renderList(); renderStats(); }
       }
     });
 
@@ -1367,6 +1565,448 @@
       document.getElementById('sidebar').classList.toggle('open');
     });
 
+    /* ══ PROJECTS ══ */
+    const PCOL = 'projects';
+    const byId = id => document.getElementById(id);
+    const esc  = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const attr = s => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+    // Your current projects, ready to import in one click
+    const EXISTING_PROJECTS = [
+      {
+            "name": "Doha High School",
+            "category": "Development",
+            "title": "A Digital Home for Doha High School",
+            "desc": "A comprehensive school website designed to showcase Doha High School’s achievements, history, information, and services while making registration and communication more accessible.",
+            "link": "https://dohahighschool.com",
+            "alt": "Doha High School - Development project",
+            "images": [
+                  "imgs/doha1.png",
+                  "imgs/doha2.png",
+                  "imgs/doha3.png",
+                  "imgs/doha4.png"
+            ]
+      },
+      {
+            "name": "Pilates Vibes",
+            "category": "Development",
+            "title": "Powering the Studio Behind the Studio",
+            "desc": "A complete booking and management system developed for Pilates Vibes, bringing class reservations, POS operations, employee management, and financial tracking into one platform.",
+            "link": "",
+            "alt": "Pilates Vibes - Development project",
+            "images": [
+                  "imgs/pila1.jpeg",
+                  "imgs/pila2.jpeg",
+                  "imgs/pila3.jpeg",
+                  "imgs/pila4.jpeg",
+                  "imgs/pila5.jpeg"
+            ]
+      },
+      {
+            "name": "Hiba Ahmed Ghosn",
+            "category": "Development",
+            "title": "A Portfolio Between the Pages",
+            "desc": "An immersive portfolio website designed as an interactive book, bringing Hiba Ahmad Ghosn’s work, story, and interests to life through a distinctive digital reading experience.",
+            "link": "",
+            "alt": "Hiba Ahmed Ghosn - Development project",
+            "images": [
+                  "imgs/hiba1.png",
+                  "imgs/hiba2.png",
+                  "imgs/hiba3.png",
+                  "imgs/hiba4.png"
+            ]
+      },
+      {
+            "name": "Students Management System",
+            "category": "Development",
+            "title": "CRM Development",
+            "desc": "A centralized student management system designed to organize student records, academic information, family details, and administrative data in one efficient platform.",
+            "link": "",
+            "alt": "Students Management System - Development project",
+            "images": [
+                  "imgs/mng1.jpeg",
+                  "imgs/mng2.png",
+                  "imgs/mng3.png"
+            ]
+      },
+      {
+            "name": "Fleurs De La Sagesse",
+            "category": "Marketing & Design",
+            "title": "Crafting a Strong Digital Presence",
+            "desc": "We developed and produced engaging social media content for Fleurs de la Sagesse, combining strategic concepts, reels, photography, and visual storytelling to strengthen the brand’s online presence. Alongside its social media content, we enhanced the brand’s e-commerce visuals through professional product photography, custom backgrounds, and color correction, creating a cohesive and engaging digital experience.",
+            "link": "",
+            "alt": "Fleurs De La Sagesse - Marketing & Design project",
+            "images": [
+                  "imgs/fdls7.jpeg",
+                  "imgs/fdls6.jpeg",
+                  "imgs/fdls.png",
+                  "imgs/fdls5.jpg",
+                  "imgs/fdls4.png",
+                  "imgs/fdls3.png",
+                  "imgs/fdls1.png"
+            ]
+      },
+      {
+            "name": "Nathalie Abou Hamze",
+            "category": "Development",
+            "title": "A Personal Brand, Digitally Defined",
+            "desc": "A personality-driven portfolio website created to showcase Nathalie Abou Hamze’s achievements, vision, and work as a social media professional",
+            "link": "",
+            "alt": "Nathalie Abou Hamze - Development project",
+            "images": [
+                  "imgs/nat1.png",
+                  "imgs/nat2.png",
+                  "imgs/nat3.png"
+            ]
+      },
+      {
+            "name": "Toufic Saad",
+            "category": "Marketing & Design",
+            "title": "A Signature for Toufic Saad",
+            "desc": "A refined visual identity created for Toufic Saad, translating the salon’s professional character into a distinctive and recognizable logo.",
+            "link": "",
+            "alt": "Toufic Saad - Marketing & Design project",
+            "images": [
+                  "imgs/toufic logo.jpg"
+            ]
+      },
+      {
+            "name": "Plume Blanche",
+            "category": "Development",
+            "title": "Appointments, Simplified",
+            "desc": "A complete booking and management system developed for Plume Blanche, connecting client reservations with scheduling, services, technicians, and administrative management.",
+            "link": "",
+            "alt": "Plume Blanche - Development project",
+            "images": [
+                  "imgs/plume1.jpeg",
+                  "imgs/plume2.png",
+                  "imgs/plume3.png"
+            ]
+      },
+      {
+            "name": "Nano Spot",
+            "category": "Marketing & Design",
+            "title": "From Product to Performance",
+            "desc": "We built Nano Spot’s social presence from the ground up, producing visual and video content and managing targeted campaigns designed to grow awareness and drive product sales.",
+            "link": "",
+            "alt": "Nano Spot - Marketing & Design project",
+            "images": [
+                  "imgs/ikt-logo.jpg",
+                  "imgs/ikt.png",
+                  "imgs/ikt2.png",
+                  "imgs/ikt3.png"
+            ]
+      },
+      {
+            "name": "Yasmina Abdelmasih",
+            "category": "Development",
+            "title": "Designed to Be Discovered",
+            "desc": "A personalized portfolio website developed to give graphic designer Yasmina Abed El Masih a distinctive platform to showcase her creative work and connect with potential clients.",
+            "link": "",
+            "alt": "Yasmina Abdelmasih - Development project",
+            "images": [
+                  "imgs/yas1.png",
+                  "imgs/yas2.png",
+                  "imgs/yas3.png"
+            ]
+      },
+      {
+            "name": "Daily Finds E-Commerce Store",
+            "category": "Marketing & Design",
+            "title": "Refining the Everyday",
+            "desc": "We refined and elevated Daily Finds’ existing logo into a more polished visual identity aligned with the brand’s standards and e-commerce presence.",
+            "link": "",
+            "alt": "Daily Finds E-Commerce Store - Marketing & Design project",
+            "images": [
+                  "imgs/daily2.png"
+            ]
+      },
+      {
+            "name": "Coming Soon",
+            "category": "Development",
+            "title": "Coming Soon",
+            "desc": "",
+            "link": "",
+            "alt": "Coming Soon - Development project",
+            "images": [
+                  "imgs/cmns.png"
+            ]
+      }
+];
+
+    async function pGetAll() {
+      const snap = await getDocs(collection(db, PCOL));
+      return snap.docs.map(d => ({ ...d.data(), id: d.id }))
+                      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    }
+    async function pGetById(id) {
+      const snap = await getDoc(doc(db, PCOL, id));
+      return snap.exists() ? { ...snap.data(), id: snap.id } : null;
+    }
+    async function pSave(p) {
+      p.updatedAt = new Date().toISOString();
+      await setDoc(doc(db, PCOL, p.id), p);
+    }
+    async function pRemove(id) { await deleteDoc(doc(db, PCOL, id)); }
+
+    let currentProject = null;
+    let projIsNew = false;
+    let projImages = []; // { src, file, preview }
+
+    async function renderProjList() {
+      const body = byId('projTableBody');
+      body.innerHTML = `<div style="text-align:center;padding:2rem;color:var(--text-muted)"><i class="fas fa-spinner fa-spin"></i> Loading...</div>`;
+
+      let list;
+      try { list = await pGetAll(); }
+      catch (e) {
+        console.error(e);
+        body.innerHTML = `<div class="empty-state"><i class="fas fa-triangle-exclamation"></i><p>Couldn't load projects. Check your connection and Firebase rules.</p></div>`;
+        return;
+      }
+
+      const cats = [...new Set(list.map(p => p.category).filter(Boolean))];
+      byId('projStatsRow').innerHTML = [
+        `<div class="stat-card"><div class="label">Total Projects</div><div class="value">${list.length}</div></div>`,
+        ...cats.map(c => `<div class="stat-card"><div class="label">${esc(c)}</div><div class="value">${list.filter(p => p.category === c).length}</div></div>`)
+      ].join('');
+
+      if (!list.length) {
+        body.innerHTML = `<div class="empty-state"><i class="fas fa-layer-group"></i><p>No projects yet.</p>
+          <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap">
+            <button class="btn btn-primary" id="importBtn" onclick="importExistingProjects()"><i class="fas fa-file-import"></i> Import my ${EXISTING_PROJECTS.length} existing projects</button>
+            <button class="btn btn-ghost" onclick="showView('projEditor', null)"><i class="fas fa-plus"></i> Create New</button>
+          </div></div>`;
+        return;
+      }
+
+      const q = (byId('projSearch').value || '').toLowerCase();
+      const shown = q ? list.filter(p => [p.name, p.title, p.category, p.desc].some(v => (v || '').toLowerCase().includes(q))) : list;
+      if (!shown.length) {
+        body.innerHTML = `<div class="empty-state"><i class="fas fa-search"></i><p>No projects match your search.</p></div>`;
+        return;
+      }
+
+      body.innerHTML = shown.map((p, i) => {
+        const c = getCategoryColor(p.category);
+        const badge = p.category ? `<span class="cat-badge" style="background:${c}22;color:${c};border:1px solid ${c}44">${esc(p.category)}</span>` : '';
+        const n = (p.images || []).length;
+        const canMove = !q;
+        return `
+          <div class="table-row">
+            <div class="row-title">
+              ${esc(p.name || p.title) || '<em style="opacity:.4">Untitled</em>'}
+              <small>${esc(p.title)}</small>
+            </div>
+            <div class="table-col-cat">${badge}</div>
+            <div class="table-col-date" style="font-size:0.78rem;color:var(--text-muted)">${n} image${n === 1 ? '' : 's'}</div>
+            <div class="row-actions">
+              <button class="btn btn-ghost btn-sm btn-icon" title="Move up" ${(!canMove || i === 0) ? 'disabled style="opacity:.3"' : ''} onclick="moveProject('${p.id}', -1)"><i class="fas fa-arrow-up"></i></button>
+              <button class="btn btn-ghost btn-sm btn-icon" title="Move down" ${(!canMove || i === shown.length - 1) ? 'disabled style="opacity:.3"' : ''} onclick="moveProject('${p.id}', 1)"><i class="fas fa-arrow-down"></i></button>
+              <button class="btn btn-ghost btn-sm btn-icon" title="Edit" onclick="showView('projEditor','${p.id}')"><i class="fas fa-pencil-alt"></i></button>
+              <button class="btn btn-danger btn-sm btn-icon" title="Delete" onclick="openConfirmProject('${p.id}')"><i class="fas fa-trash"></i></button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function moveProject(id, dir) {
+      try {
+        const list = await pGetAll();
+        const i = list.findIndex(p => p.id === id);
+        const j = i + dir;
+        if (i < 0 || j < 0 || j >= list.length) return;
+        [list[i], list[j]] = [list[j], list[i]];
+        const batch = writeBatch(db);
+        list.forEach((p, k) => { if (p.order !== k + 1) batch.update(doc(db, PCOL, p.id), { order: k + 1 }); });
+        await batch.commit();
+      } catch (e) { console.error(e); toast('Could not reorder projects.', 'error'); }
+      renderProjList();
+    }
+
+    async function importExistingProjects() {
+      const btn = byId('importBtn');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Importing...'; }
+      try {
+        const now = new Date().toISOString();
+        const batch = writeBatch(db);
+        EXISTING_PROJECTS.forEach((p, i) => {
+          const id = 'proj_existing_' + String(i + 1).padStart(2, '0');
+          batch.set(doc(db, PCOL, id), { ...p, id, order: i + 1, createdAt: now, updatedAt: now });
+        });
+        await batch.commit();
+        toast(`Imported ${EXISTING_PROJECTS.length} projects.`, 'success');
+      } catch (e) { console.error(e); toast('Import failed. Check your Firebase rules.', 'error'); }
+      renderProjList();
+    }
+
+    async function openProjEditor(id) {
+      projIsNew = !id;
+      currentProject = id ? await pGetById(id) : {
+        id: 'proj_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9),
+        order: 0, name: '', category: '', title: '', desc: '', link: '', alt: '', images: [],
+        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+      };
+      if (!currentProject) { showView('projList'); return; }
+
+      const heading = id ? 'Edit Project' : 'New Project';
+      byId('projEditorTitle').textContent = heading;
+      byId('topbarTitle').textContent = heading;
+
+      byId('pName').value  = currentProject.name  || '';
+      byId('pTitle').value = currentProject.title || '';
+      byId('pDesc').value  = currentProject.desc  || '';
+      byId('pLink').value  = currentProject.link  || '';
+      byId('pAlt').value   = currentProject.alt   || '';
+
+      const sel = byId('pCategory');
+      if (currentProject.category && ![...sel.options].some(o => o.value === currentProject.category)) {
+        sel.add(new Option(currentProject.category, currentProject.category));
+      }
+      sel.value = currentProject.category || '';
+
+      projImages = (currentProject.images || []).map(src => ({ src, file: null, preview: src }));
+      byId('pImagesInput').value = '';
+      renderProjImages();
+    }
+
+    function renderProjImages() {
+      const el = byId('projImages');
+      if (!projImages.length) {
+        el.innerHTML = '<p class="gallery-empty">No images yet. Add some above.</p>';
+        return;
+      }
+      el.innerHTML = projImages.map((im, i) => `
+        <div class="gallery-item">
+          <img src="${attr(im.preview)}" alt="">
+          <span class="gallery-num">${i + 1}</span>
+          <div class="gallery-actions">
+            <button type="button" title="Move left" ${i === 0 ? 'disabled' : ''} onclick="moveProjImage(${i}, -1)"><i class="fas fa-arrow-left"></i></button>
+            <button type="button" title="Move right" ${i === projImages.length - 1 ? 'disabled' : ''} onclick="moveProjImage(${i}, 1)"><i class="fas fa-arrow-right"></i></button>
+            <button type="button" class="del" title="Remove" onclick="removeProjImage(${i})"><i class="fas fa-times"></i></button>
+          </div>
+        </div>`).join('');
+    }
+
+    function handleProjImages(input) {
+      for (const f of [...input.files]) {
+        if (!f.type.startsWith('image/')) { toast(`${f.name} is not an image.`, 'error'); continue; }
+        if (f.size > 10 * 1024 * 1024)   { toast(`${f.name} is larger than 10 MB.`, 'error'); continue; }
+        projImages.push({ src: null, file: f, preview: URL.createObjectURL(f) });
+      }
+      input.value = '';
+      renderProjImages();
+    }
+    function moveProjImage(i, dir) {
+      const j = i + dir;
+      if (j < 0 || j >= projImages.length) return;
+      [projImages[i], projImages[j]] = [projImages[j], projImages[i]];
+      renderProjImages();
+    }
+    function removeProjImage(i) { projImages.splice(i, 1); renderProjImages(); }
+
+    async function saveProject() {
+      const name     = byId('pName').value.trim();
+      const category = byId('pCategory').value;
+      const title    = byId('pTitle').value.trim();
+      const link     = byId('pLink').value.trim();
+      if (!name)     { toast('Please enter a project name.', 'error'); return; }
+      if (!category) { toast('Please select a category.', 'error'); return; }
+      if (!title)    { toast('Please enter a headline.', 'error'); return; }
+      if (link && !/^https?:\/\//i.test(link)) { toast('The website link must start with http:// or https://', 'error'); return; }
+
+      const btn = byId('saveProjBtn');
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+      try {
+        const total = projImages.filter(im => im.file).length;
+        let done = 0;
+        for (const im of projImages) {
+          if (!im.file) continue;
+          done++;
+          const safe = im.file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const path = `projects/${currentProject.id}/${Date.now()}_${safe}`;
+          im.src = await uploadImage(im.file, path, pct => {
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Uploading ${done}/${total} · ${pct}%`;
+          });
+          im.file = null;
+        }
+
+        if (projIsNew) {
+          const all = await pGetAll();
+          currentProject.order = all.length ? Math.max(...all.map(p => p.order || 0)) + 1 : 1;
+        }
+
+        Object.assign(currentProject, {
+          name, category, title, link,
+          desc:   byId('pDesc').value.trim(),
+          alt:    byId('pAlt').value.trim() || `${name} project`,
+          images: projImages.map(im => im.src).filter(Boolean)
+        });
+
+        await pSave(currentProject);
+        projIsNew = false;
+        byId('projEditorTitle').textContent = 'Edit Project';
+        toast('Project saved successfully!', 'success');
+      } catch (e) {
+        console.error(e);
+        toast('Error saving project. Check console.', 'error');
+      } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="fas fa-save"></i> Save Project';
+      }
+    }
+
+    /* ══ AUTH ══ */
+    let appStarted = false;
+    onAuthStateChanged(auth, async user => {
+      const overlay = byId('loginOverlay');
+      if (user) {
+        document.body.classList.remove('locked');
+        overlay.style.display = 'none';
+        byId('userEmail').textContent = user.email || '';
+        if (!appStarted) {
+          appStarted = true;
+          try { await seedIfEmpty(); } catch (e) { console.warn(e); }
+          showView('list');
+        }
+      } else {
+        appStarted = false;
+        document.body.classList.add('locked');
+        overlay.style.display = 'flex';
+        byId('loginLoading').style.display = 'none';
+        byId('loginForm').style.display = '';
+      }
+    });
+
+    byId('loginForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = byId('loginBtn'), err = byId('loginError');
+      err.textContent = '';
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+      try {
+        await signInWithEmailAndPassword(auth, byId('loginEmail').value.trim(), byId('loginPassword').value);
+        byId('loginPassword').value = '';
+      } catch (ex) {
+        const bad = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'];
+        err.textContent = bad.includes(ex.code) ? 'Incorrect email or password.'
+                        : ex.code === 'auth/too-many-requests' ? 'Too many attempts. Please try again later.'
+                        : 'Could not sign in. Please try again.';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Sign In';
+      }
+    });
+
+    byId('forgotBtn').addEventListener('click', async () => {
+      const email = byId('loginEmail').value.trim(), err = byId('loginError');
+      if (!email) { err.textContent = 'Enter your email above first.'; return; }
+      try { await sendPasswordResetEmail(auth, email); } catch (e) { /* don't reveal whether the account exists */ }
+      err.style.color = 'var(--success)';
+      err.textContent = 'If that email has an account, a reset link is on its way.';
+      setTimeout(() => { err.style.color = ''; }, 6000);
+    });
+
+    function logout() { signOut(auth); }
+
     /* ══ EXPOSE TO WINDOW (required for onclick in type=module) ══ */
     window.showView              = showView;
     window.savePost              = savePost;
@@ -1387,12 +2027,18 @@
     window.removeBulletItem      = removeBulletItem;
     window.updateBlockText       = updateBlockText;
     window.updateBulletItem      = updateBulletItem;
+    window.openConfirmProject    = openConfirmProject;
+    window.renderProjList        = renderProjList;
+    window.moveProject           = moveProject;
+    window.importExistingProjects = importExistingProjects;
+    window.handleProjImages      = handleProjImages;
+    window.moveProjImage         = moveProjImage;
+    window.removeProjImage       = removeProjImage;
+    window.saveProject           = saveProject;
+    window.logout                = logout;
 
     /* ══ INIT ══ */
-    (async () => {
-      await seedIfEmpty();
-      showView('list');
-    })();
+    // The dashboard starts after sign-in (see onAuthStateChanged above).
   </script>
 </body>
 </html>
