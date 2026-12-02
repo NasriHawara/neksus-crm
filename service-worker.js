@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crm-v3'; // bumped version to force fresh install
+const CACHE_NAME = 'crm-v4'; // bumped version to force fresh install
 const urlsToCache = [
   '/',
   '/index.html',
