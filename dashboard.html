@@ -1987,10 +1987,13 @@
         await signInWithEmailAndPassword(auth, byId('loginEmail').value.trim(), byId('loginPassword').value);
         byId('loginPassword').value = '';
       } catch (ex) {
+        console.error('Sign-in error:', ex);
         const bad = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'];
         err.textContent = bad.includes(ex.code) ? 'Incorrect email or password.'
                         : ex.code === 'auth/too-many-requests' ? 'Too many attempts. Please try again later.'
-                        : 'Could not sign in. Please try again.';
+                        : ex.code === 'auth/operation-not-allowed' ? 'Email/Password sign-in is not enabled in Firebase yet (Authentication > Sign-in method).'
+                        : ex.code === 'auth/network-request-failed' ? 'Network error. Check your connection and try again.'
+                        : `Could not sign in (${ex.code || 'unknown error'}).`;
       } finally {
         btn.disabled = false; btn.textContent = 'Sign In';
       }
